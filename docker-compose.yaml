@@ -1,0 +1,28 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: always
+    environment:
+      DOMAIN: "https://vault.ashishsantikari.info"  # Your domain; vaultwarden needs to know it's https to work properly with attachments
+    volumes:
+      - /vw-data:/data
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    restart: always
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp # Needed for HTTP/3.
+    volumes:
+      - ./caddy:/usr/bin/caddy  # Your custom build of Caddy.
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy-config:/config
+      - ./caddy-data:/data
+    environment:
+      DOMAIN: "https://vault.ashishsantikari.info"  # Your domain.
+      EMAIL: "admin@ashishsantikari.info"                 # The email address to use for ACME registration.
+      DUCKDNS_TOKEN: "<token>"                   # Your Duck DNS token.
+      LOG_FILE: "/data/access.log"
